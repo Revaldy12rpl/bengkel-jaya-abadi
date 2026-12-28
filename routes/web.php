@@ -14,7 +14,7 @@ use App\Http\Controllers\Pos\LocationController;
 use App\Http\Controllers\Pos\PurchaseController;
 use App\Http\Controllers\Pos\DefaultController;
 use App\Http\Controllers\Pos\InvoiceController;
-
+use App\Http\Controllers\Pos\WorkOrderController;
 
 
 Route::get('/', function () {
@@ -137,6 +137,22 @@ Route::get('/dashboard', function () {
 
 require __DIR__.'/auth.php';
 
+// Work Order All Route 
+Route::middleware(['auth'])->controller(WorkOrderController::class)->group(function () {
+    Route::get('/work-order/all', 'index')->name('work-order.all');
+    Route::get('/work-order/add', 'create')->name('work-order.add');
+    Route::post('/work-order/store', 'store')->name('work-order.store');
+    Route::get('/work-order/detail/{id}', 'show')->name('work-order.show');
+
+    Route::post('/work-order/{id}/add-service', 'addService')->name('work-order.add-service');
+    Route::delete('/work-order/service/{serviceDetailId}/remove', 'removeService')->name('work-order.service.remove');
+    Route::post('/work-order/{id}/add-part', 'addPart')->name('work-order.add-part');
+    Route::post('/work-order/{id}/approve-estimate', 'approveEstimate')->name('work-order.approve-estimate');
+    Route::post('/work-order/part/{partId}/used', 'markPartUsed')->name('work-order.part.used');
+    Route::delete('/work-order/part/{partId}/remove', 'removePart')->name('work-order.part.remove');
+    Route::post('/work-order/{id}/status', 'updateStatus')->name('work-order.status');
+    Route::post('/work-order/{id}/payment', 'processPayment')->name('work-order.payment');
+});
 
 // Route::get('/contact', function () {
 //     return view('contact');
