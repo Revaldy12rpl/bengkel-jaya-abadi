@@ -3,6 +3,18 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Demo\DemoController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Pos\SupplierController;
+use App\Http\Controllers\Pos\CustomerController;
+use App\Http\Controllers\Pos\UnitController;
+use App\Http\Controllers\Pos\CategoryController;
+use App\Http\Controllers\Pos\ProductController;
+use App\Http\Controllers\Pos\MasterDiscountController;
+use App\Http\Controllers\Pos\ManageDiscountController;
+use App\Http\Controllers\Pos\LocationController;
+use App\Http\Controllers\Pos\PurchaseController;
+use App\Http\Controllers\Pos\DefaultController;
+use App\Http\Controllers\Pos\InvoiceController;
+
 
 
 Route::get('/', function () {
@@ -28,11 +40,95 @@ Route::controller(AdminController::class)->group(function () {
      
 });
 
+Route::controller(SupplierController::class)->group(function () {
+    Route::get('/supplier/all', 'SupplierAll')->name('supplier.all'); 
+    Route::get('/supplier/add', 'SupplierAdd')->name('supplier.add'); 
+    Route::post('/supplier/store', 'SupplierStore')->name('supplier.store');
+    Route::get('/supplier/edit/{id}', 'SupplierEdit')->name('supplier.edit'); 
+    Route::post('/supplier/update', 'SupplierUpdate')->name('supplier.update');
+     Route::get('/supplier/delete/{id}', 'SupplierDelete')->name('supplier.delete');
+});
 
+Route::controller(CustomerController::class)->group(function () {
+    Route::get('/customer/all', 'CustomerAll')->name('customer.all');
+    Route::get('/customer/add', 'CustomerAdd')->name('customer.add');
+    Route::post('/customer/store', 'CustomerStore')->name('customer.store');
+    Route::get('/customer/edit/{id}', 'CustomerEdit')->name('customer.edit');
+    Route::post('/customer/update', 'CustomerUpdate')->name('customer.update');
+    Route::delete('/customer/delete/{id}', 'CustomerDelete')->name('customer.delete');
+});
+
+Route::controller(UnitController::class)->group(function () {
+    Route::get('/unit/all', 'UnitAll')->name('unit.all');
+    Route::get('/unit/add', 'UnitAdd')->name('unit.add');
+    Route::post('/unit/store', 'UnitStore')->name('unit.store');
+    Route::get('/unit/edit/{id}', 'UnitEdit')->name('unit.edit');
+    Route::post('/unit/update', 'UnitUpdate')->name('unit.update');
+    Route::delete('/unit/delete/{id}', 'UnitDelete')->name('unit.delete');
+});
+
+Route::controller(CategoryController::class)->group(function () {
+    Route::get('/category/all', 'CategoryAll')->name('category.all'); 
+    Route::get('/category/add', 'CategoryAdd')->name('category.add');
+    Route::post('/category/store', 'CategoryStore')->name('category.store');
+     Route::get('/category/edit/{id}', 'CategoryEdit')->name('category.edit');
+    Route::post('/category/update', 'CategoryUpdate')->name('category.update');
+    Route::get('/category/delete/{id}', 'CategoryDelete')->name('category.delete');
+
+     
+});
+
+Route::controller(PurchaseController::class)->group(function () {
+    Route::get('/product/all', 'ProductAll')->name('product.all'); 
+    Route::get('/product/add', 'ProductAdd')->name('product.add');
+    Route::post('/product/store', 'ProductStore')->name('product.store');
+    Route::get('/product/edit/{id}', 'ProductEdit')->name('product.edit');
+    Route::post('/product/update', 'ProductUpdate')->name('product.update');
+    Route::delete('/product/delete/{id}', 'ProductDelete')->name('product.delete');
+});
+
+Route::middleware('auth')->controller(LocationController::class)->group(function () {
+    Route::get('/location/all', 'LocationAll')->name('location.all');
+    Route::get('/location/add', 'LocationAdd')->name('location.add');
+    Route::post('/location/store', 'LocationStore')->name('location.store');
+    Route::get('/location/edit/{id}', 'LocationEdit')->name('location.edit');
+    Route::put('/location/update/{id}', 'LocationUpdate')->name('location.update');
+    Route::delete('/location/delete/{id}', 'LocationDelete')->name('location.delete');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::resource('master-discounts', MasterDiscountController::class);
+    Route::resource('manage-discounts', ManageDiscountController::class);
+});
  
+Route::controller(PurchaseController::class)->group(function () {
+    Route::get('/purchase/all', 'PurchaseAll')->name('purchase.all'); 
+    Route::get('/purchase/add', 'PurchaseAdd')->name('purchase.add');
+      Route::post('/purchase/store', 'PurchaseStore')->name('purchase.store');
+      Route::get('/purchase/delete/{id}', 'PurchaseDelete')->name('purchase.delete');
+    Route::get('/purchase/pending', 'PurchasePending')->name('purchase.pending');
+    Route::get('/purchase/approve/{id}', 'PurchaseApprove')->name('purchase.approve'); 
 
+});
 
+// Invoice All Route 
+Route::controller(InvoiceController::class)->group(function () {
+    Route::get('/invoice/all', 'InvoiceAll')->name('invoice.all'); 
+    Route::get('/invoice/add', 'invoiceAdd')->name('invoice.add');
+     Route::post('/invoice/store', 'InvoiceStore')->name('invoice.store');
+     
+});
 
+// Default All Route 
+Route::controller(DefaultController::class)->group(function () {
+    Route::get('/get-category', 'GetCategory')->name('get-category'); 
+    Route::get('/get-product', 'GetProduct')->name('get-product'); 
+    Route::get('/check-product', 'GetStock')->name('check-product-stock'); 
+
+    
+     
+     
+});
 
 
 Route::get('/dashboard', function () {
