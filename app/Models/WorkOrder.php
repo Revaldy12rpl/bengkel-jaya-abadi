@@ -15,6 +15,7 @@ class WorkOrder extends Model
     public const STATUS_WAITING = 'menunggu';
     public const STATUS_IN_PROGRESS = 'dikerjakan';
     public const STATUS_COMPLETED = 'selesai';
+    public const STATUS_PAID = 'dibayar';
     public const STATUS_CANCELLED = 'dibatalkan';
 
     protected $fillable = [
@@ -34,8 +35,8 @@ class WorkOrder extends Model
     ];
 
     protected $casts = [
-        'tanggal_masuk' => 'date',
-        'tanggal_selesai' => 'date',
+        'tanggal_masuk' => 'datetime',
+        'tanggal_selesai' => 'datetime',
         'kilometer' => 'integer',
         'total_jasa' => 'decimal:2',
         'total_sparepart' => 'decimal:2',
@@ -67,8 +68,38 @@ class WorkOrder extends Model
         return $this->hasMany(WorkOrderEstimate::class);
     }
 
+    public function latestEstimate(): HasOne
+    {
+        return $this->hasOne(WorkOrderEstimate::class)->latestOfMany('versi');
+    }
+
     public function payment(): HasOne
     {
         return $this->hasOne(WorkOrderPayment::class);
+    }
+
+    // BR-12: WO berstatus dibayar atau dibatalkan terkunci
+    public function isEditable(): bool
+    {
+        return ! in_array($this->status, [self::STATUS_PAID, self::STATUS_CANCELLED]);
+    }
+
+    // BR-04: Cek apakah estimasi sudah disetujui
+    public function hasApprovedEstimate(): bool
+    {
+        return $this->estimates()->where('status', 'disetujui')->exists();
+    }
+
+    // BR-05: Hitung ulang total biaya otomatis
+    public function recalculateTotal(): void
+    {
+        $jasa = $this->services()->sum('subtotal');
+        $part = $this->parts()->sum('subtotal');
+
+        $this->update([
+            'total_jasa'      => $jasa,
+            'total_sparepart' => $part,
+            'total_biaya'     => $jasa + $part,
+        ]);
     }
 }
