@@ -5,6 +5,7 @@ use App\Http\Controllers\Demo\DemoController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Pos\SupplierController;
 use App\Http\Controllers\Pos\CustomerController;
+use App\Http\Controllers\Pos\VehicleController;
 use App\Http\Controllers\Pos\UnitController;
 use App\Http\Controllers\Pos\CategoryController;
 use App\Http\Controllers\Pos\ProductController;
@@ -49,13 +50,30 @@ Route::controller(SupplierController::class)->group(function () {
      Route::get('/supplier/delete/{id}', 'SupplierDelete')->name('supplier.delete');
 });
 
-Route::controller(CustomerController::class)->group(function () {
-    Route::get('/customer/all', 'CustomerAll')->name('customer.all');
-    Route::get('/customer/add', 'CustomerAdd')->name('customer.add');
-    Route::post('/customer/store', 'CustomerStore')->name('customer.store');
-    Route::get('/customer/edit/{id}', 'CustomerEdit')->name('customer.edit');
-    Route::post('/customer/update', 'CustomerUpdate')->name('customer.update');
-    Route::delete('/customer/delete/{id}', 'CustomerDelete')->name('customer.delete');
+// Pelanggan: kasir kelola, kepala_bengkel lihat (matriks 3.2)
+Route::middleware('auth')->controller(CustomerController::class)->group(function () {
+    Route::get('/customer/all', 'CustomerAll')->name('customer.all')->middleware('role:kasir,kepala_bengkel');
+
+    Route::middleware('role:kasir')->group(function () {
+        Route::get('/customer/add', 'CustomerAdd')->name('customer.add');
+        Route::post('/customer/store', 'CustomerStore')->name('customer.store');
+        Route::get('/customer/edit/{id}', 'CustomerEdit')->name('customer.edit');
+        Route::post('/customer/update', 'CustomerUpdate')->name('customer.update');
+        Route::delete('/customer/delete/{id}', 'CustomerDelete')->name('customer.delete');
+    });
+});
+
+// Kendaraan: kasir kelola, kepala_bengkel lihat (matriks 3.2, BR-01)
+Route::middleware('auth')->controller(VehicleController::class)->group(function () {
+    Route::get('/vehicle/all', 'VehicleAll')->name('vehicle.all')->middleware('role:kasir,kepala_bengkel');
+
+    Route::middleware('role:kasir')->group(function () {
+        Route::get('/vehicle/add', 'VehicleAdd')->name('vehicle.add');
+        Route::post('/vehicle/store', 'VehicleStore')->name('vehicle.store');
+        Route::get('/vehicle/edit/{id}', 'VehicleEdit')->name('vehicle.edit');
+        Route::post('/vehicle/update', 'VehicleUpdate')->name('vehicle.update');
+        Route::delete('/vehicle/delete/{id}', 'VehicleDelete')->name('vehicle.delete');
+    });
 });
 
 Route::controller(UnitController::class)->group(function () {
@@ -137,21 +155,37 @@ Route::get('/dashboard', function () {
 
 require __DIR__.'/auth.php';
 
-// Work Order All Route 
+// Work Order All Route — hak akses sesuai matriks 3.2 (logika controller tidak diubah)
 Route::middleware(['auth'])->controller(WorkOrderController::class)->group(function () {
-    Route::get('/work-order/all', 'index')->name('work-order.all');
-    Route::get('/work-order/add', 'create')->name('work-order.add');
-    Route::post('/work-order/store', 'store')->name('work-order.store');
-    Route::get('/work-order/detail/{id}', 'show')->name('work-order.show');
+    Route::get('/work-order/all', 'index')->name('work-order.all')->middleware('role:kasir,mekanik,kepala_bengkel');
 
-    Route::post('/work-order/{id}/add-service', 'addService')->name('work-order.add-service');
-    Route::delete('/work-order/service/{serviceDetailId}/remove', 'removeService')->name('work-order.service.remove');
-    Route::post('/work-order/{id}/add-part', 'addPart')->name('work-order.add-part');
-    Route::post('/work-order/{id}/approve-estimate', 'approveEstimate')->name('work-order.approve-estimate');
-    Route::post('/work-order/part/{partId}/used', 'markPartUsed')->name('work-order.part.used');
-    Route::delete('/work-order/part/{partId}/remove', 'removePart')->name('work-order.part.remove');
-    Route::post('/work-order/{id}/status', 'updateStatus')->name('work-order.status');
-    Route::post('/work-order/{id}/payment', 'processPayment')->name('work-order.payment');
+    // Kasir: membuat WO, estimasi, pembayaran, menghapus detail
+    Route::middleware('can:manage-wo')->group(function () {
+        Route::get('/work-order/add', 'create')->name('work-order.add');
+        Route::post('/work-order/store', 'store')->name('work-order.store');
+        Route::post('/work-order/{id}/approve-estimate', 'approveEstimate')->name('work-order.approve-estimate');
+        Route::post('/work-order/{id}/payment', 'processPayment')->name('work-order.payment');
+        Route::delete('/work-order/service/{serviceDetailId}/remove', 'removeService')->name('work-order.service.remove');
+        Route::delete('/work-order/part/{partId}/remove', 'removePart')->name('work-order.part.remove');
+    });
+
+    // Lihat detail: semua role, tetapi mekanik hanya WO miliknya (WorkOrderPolicy)
+    Route::get('/work-order/detail/{id}', 'show')->name('work-order.show')
+        ->middleware(['role:kasir,mekanik,kepala_bengkel', 'wo-owner']);
+
+    // Tambah jasa/sparepart: kasir atau mekanik pada WO miliknya
+    Route::middleware(['role:kasir,mekanik', 'wo-owner'])->group(function () {
+        Route::post('/work-order/{id}/add-service', 'addService')->name('work-order.add-service');
+        Route::post('/work-order/{id}/add-part', 'addPart')->name('work-order.add-part');
+    });
+
+    // Tandai sparepart terpakai: mekanik pada WO miliknya
+    Route::post('/work-order/part/{partId}/used', 'markPartUsed')->name('work-order.part.used')
+        ->middleware(['can:work-on-wo', 'wo-owner']);
+
+    // Transisi status: kasir -> batal; mekanik -> dikerjakan/selesai pada WO miliknya
+    Route::post('/work-order/{id}/status', 'updateStatus')->name('work-order.status')
+        ->middleware('wo-status-access');
 });
 
 // Route::get('/contact', function () {
