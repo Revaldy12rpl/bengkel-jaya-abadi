@@ -1,157 +1,121 @@
- <div class="vertical-menu">
+<div class="vertical-menu">
 
-                <div data-simplebar class="h-100">
+    <div data-simplebar class="h-100">
 
-                    <!-- User details -->
-                
+        <!--- Sidemenu -->
+        <div id="sidebar-menu">
+            <!-- Left Menu Start -->
+            <ul class="metismenu list-unstyled" id="side-menu">
+                <li class="menu-title">Menu</li>
 
-                    <!--- Sidemenu -->
-                    <div id="sidebar-menu">
-                        <!-- Left Menu Start -->
-                        <ul class="metismenu list-unstyled" id="side-menu">
-                            <li class="menu-title">Menu</li>
+                <li>
+                    <a href="{{ route('dashboard') }}" class="waves-effect">
+                        <i class="ri-dashboard-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
 
-                            <li>
-                                <a href="index.html" class="waves-effect">
-                                     <i class="ri-dashboard-line"></i> 
-                                </a>
-                            </li>
+                @if(Auth::user()->role === \App\Models\User::ROLE_KASIR)
+                    <li>
+                        <a href="{{ route('customer.all') }}" class="waves-effect">
+                            <i class="ri-user-3-line"></i>
+                            <span>Pelanggan</span>
+                        </a>
+                    </li>
 
-                           
-                
-                            <li>
-            <a href="javascript: void(0);" class="has-arrow waves-effect">
-                <i class="ri-mail-send-line"></i>
-                <span>Manage Suppliers</span>
-            </a>
-            <ul class="sub-menu" aria-expanded="false">
-                <li><a href="{{ route('supplier.all') }}">All Supplier</a></li>
-               
+                    <li>
+                        <a href="{{ route('vehicle.all') }}" class="waves-effect">
+                            <i class="ri-motorbike-line"></i>
+                            <span>Kendaraan</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('work-order.all') }}" class="waves-effect">
+                            <i class="ri-file-list-3-line"></i>
+                            <span>Work Order</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                            <i class="ri-money-dollar-circle-line"></i>
+                            <span>Pembayaran</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                            <i class="ri-history-line"></i>
+                            <span>Riwayat Servis</span>
+                        </a>
+                    </li>
+                @elseif(Auth::user()->role === \App\Models\User::ROLE_MEKANIK)
+                    <li>
+                        <a href="{{ route('work-order.all') }}" class="waves-effect">
+                            <i class="ri-file-list-3-line"></i>
+                            <span>Work Order Saya</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                            <i class="ri-history-line"></i>
+                            <span>Riwayat Servis</span>
+                        </a>
+                    </li>
+                @elseif(Auth::user()->role === \App\Models\User::ROLE_KEPALA_BENGKEL)
+                    <li>
+                        <a href="{{ route('customer.all') }}" class="waves-effect">
+                            <i class="ri-user-3-line"></i>
+                            <span>Pelanggan</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('vehicle.all') }}" class="waves-effect">
+                            <i class="ri-motorbike-line"></i>
+                            <span>Kendaraan</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                            <i class="ri-tools-line"></i>
+                            <span>Master Jasa</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                            <i class="ri-user-settings-line"></i>
+                            <span>Mekanik</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('work-order.all') }}" class="waves-effect">
+                            <i class="ri-file-list-3-line"></i>
+                            <span>Work Order</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                            <i class="ri-bar-chart-line"></i>
+                            <span>Laporan</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                            <i class="ri-history-line"></i>
+                            <span>Riwayat Servis</span>
+                        </a>
+                    </li>
+                @endif
             </ul>
-        </li>
-
-        <li>
-            <a href="javascript: void(0);" class="has-arrow waves-effect">
-                <i class="ri-user-3-line"></i>
-                <span>Manage Customers</span>
-            </a>
-            <ul class="sub-menu" aria-expanded="false">
-                <li><a href="{{ route('customer.all') }}">All Customers</a></li>
-            </ul>
-        </li>
-
-        <li>
-            <a href="javascript: void(0);" class="has-arrow waves-effect">
-                <i class="ri-ruler-line"></i>
-                <span>Manage Units</span>
-            </a>
-            <ul class="sub-menu" aria-expanded="false">
-                <li><a href="{{ route('unit.all') }}">All Units</a></li>
-            </ul>
-        </li>
-
-        <li>
-            <a href="javascript: void(0);" class="has-arrow waves-effect">
-                <i class="ri-mail-send-line"></i>
-                <span>Manage Category</span>
-            </a>
-            <ul class="sub-menu" aria-expanded="false">
-                <li><a href="{{ route('category.all') }}">All Category</a></li>
-            </ul>
-        </li>
-
-        <li>
-            <a href="javascript: void(0);" class="has-arrow waves-effect">
-                <i class="ri-shopping-bag-line"></i>
-                <span>Manage Products</span>
-            </a>
-            <ul class="sub-menu" aria-expanded="false">
-                <li><a href="{{ route('product.all') }}">All Products</a></li>
-            </ul>
-        </li>
-
-         <li>
-            <a href="javascript: void(0);" class="has-arrow waves-effect">
-                <i class="ri-mail-send-line"></i>
-                <span>Manage Purchase</span>
-            </a>
-            <ul class="sub-menu" aria-expanded="false">
-                <li><a href="{{ route('purchase.all') }}">All Purchase</a></li>
-                <li><a href="{{ route('purchase.pending') }}">Approval Purchase</a></li>
-                
-            </ul>
-        </li>
-
-         <li>
-            <a href="javascript: void(0);" class="has-arrow waves-effect">
-                <i class="ri-mail-send-line"></i>
-                <span>Manage Invoice</span>
-            </a>
-            <ul class="sub-menu" aria-expanded="false">
-                <li><a href="{{ route('invoice.all') }}">All Invoice</a></li>
-                <li><a href=" ">Approval Invoice</a></li>
-               
-            </ul>
-        </li>
-
-        <li>
-            <a href="javascript: void(0);" class="has-arrow waves-effect">
-                <i class="ri-price-tag-3-line"></i>
-                <span>Manage Discounts</span>
-            </a>
-            <ul class="sub-menu" aria-expanded="false">
-                <li><a href="{{ route('master-discounts.index') }}">Master Diskon</a></li>
-                <li><a href="{{ route('manage-discounts.index') }}">Manage Diskon</a></li>
-            </ul>
-        </li>
-
-        <li>
-            <a href="javascript: void(0);" class="has-arrow waves-effect">
-                <i class="ri-map-pin-line"></i>
-                <span>Master Lokasi</span>
-            </a>
-            <ul class="sub-menu" aria-expanded="false">
-                <li><a href="{{ route('location.all') }}">Daftar Lokasi</a></li>
-            </ul>
-        </li>
-
-                           
-
-                            <li class="menu-title">Pages</li>
-
-                            <li>
-                                <a href="javascript: void(0);" class="has-arrow waves-effect">
-                                    <i class="ri-account-circle-line"></i>
-                                    <span>Authentication</span>
-                                </a>
-                                <ul class="sub-menu" aria-expanded="false">
-                                    <li><a href="auth-login.html">Login</a></li>
-                                    <li><a href="auth-register.html">Register</a></li>
-                                    <li><a href="auth-recoverpw.html">Recover Password</a></li>
-                                    <li><a href="auth-lock-screen.html">Lock Screen</a></li>
-                                </ul>
-                            </li>
-
-                            <li>
-                                <a href="javascript: void(0);" class="has-arrow waves-effect">
-                                    <i class="ri-profile-line"></i>
-                                    <span>Utility</span>
-                                </a>
-                                <ul class="sub-menu" aria-expanded="false">
-                                    <li><a href="pages-starter.html">Starter Page</a></li>
-                                    <li><a href="pages-timeline.html">Timeline</a></li>
-                                    <li><a href="pages-directory.html">Directory</a></li>
-                                    <li><a href="pages-invoice.html">Invoice</a></li>
-                                    <li><a href="pages-404.html">Error 404</a></li>
-                                    <li><a href="pages-500.html">Error 500</a></li>
-                                </ul>
-                            </li>
-
-                            
-                         
-
-                        </ul>
-                    </div>
-                    <!-- Sidebar -->
-                </div>
-            </div>
+        </div>
+        <!-- Sidebar -->
+    </div>
+</div>
