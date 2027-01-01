@@ -19,6 +19,7 @@ use App\Http\Controllers\Pos\PurchaseController;
 use App\Http\Controllers\Pos\DefaultController;
 use App\Http\Controllers\Pos\InvoiceController;
 use App\Http\Controllers\Pos\WorkOrderController;
+use App\Http\Controllers\StockMovementController;
 
 
 Route::get('/', function () {
@@ -221,6 +222,13 @@ Route::middleware(['auth'])->controller(WorkOrderController::class)->group(funct
     // Transisi status: kasir -> batal; mekanik -> dikerjakan/selesai pada WO miliknya
     Route::post('/work-order/{id}/status', 'updateStatus')->name('work-order.status')
         ->middleware('wo-status-access');
+});
+
+Route::middleware(['auth', 'role:kasir'])->group(function () {
+    Route::get('/stock-movements', [StockMovementController::class, 'index'])
+        ->name('stock-movements.index');
+    Route::post('/stock-movements', [StockMovementController::class, 'store'])
+        ->name('stock-movements.store');
 });
 
 // Route::get('/contact', function () {

@@ -126,7 +126,7 @@ class WorkOrderSeeder extends Seeder
                             $stockService->change(
                                 $product,
                                 -$jumlah,
-                                'pakai',
+                                'keluar',
                                 $part,
                                 $kasirId,
                                 "Dipakai pada {$nomorWo} (data demo)"
