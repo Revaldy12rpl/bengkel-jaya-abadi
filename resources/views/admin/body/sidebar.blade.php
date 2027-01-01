@@ -37,6 +37,14 @@
                         </a>
                     </li>
 
+                    <li class="nav-item">
+    <a class="nav-link" href="{{ route('stock-movements.index') }}">
+        <i class="ri-swap-line"></i>
+        <span>Mutasi Stok</span>
+    </a>
+</li>
+
+
                     <li>
                         <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
                             <i class="ri-money-dollar-circle-line"></i>
