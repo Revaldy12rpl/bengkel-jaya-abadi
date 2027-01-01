@@ -7,6 +7,7 @@ use App\Http\Controllers\Pos\SupplierController;
 use App\Http\Controllers\Pos\CustomerController;
 use App\Http\Controllers\Pos\MechanicController;
 use App\Http\Controllers\Pos\ServiceController;
+use App\Http\Controllers\Pos\ServiceHistoryController;
 use App\Http\Controllers\Pos\VehicleController;
 use App\Http\Controllers\Pos\UnitController;
 use App\Http\Controllers\Pos\CategoryController;
@@ -102,6 +103,12 @@ Route::middleware('auth')->controller(MechanicController::class)->group(function
         Route::post('/mechanic/update', 'MechanicUpdate')->name('mechanic.update');
         Route::delete('/mechanic/delete/{id}', 'MechanicDelete')->name('mechanic.delete');
     });
+});
+
+// Riwayat servis per kendaraan: lihat untuk semua role (matriks 3.2, 2.3, T-16)
+Route::middleware('auth')->controller(ServiceHistoryController::class)->group(function () {
+    Route::get('/service-history', 'ServiceHistoryAll')->name('service-history.all')
+        ->middleware('role:kasir,mekanik,kepala_bengkel');
 });
 
 Route::controller(UnitController::class)->group(function () {
