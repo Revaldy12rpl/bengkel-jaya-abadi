@@ -5,6 +5,8 @@ use App\Http\Controllers\Demo\DemoController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Pos\SupplierController;
 use App\Http\Controllers\Pos\CustomerController;
+use App\Http\Controllers\Pos\MechanicController;
+use App\Http\Controllers\Pos\ServiceController;
 use App\Http\Controllers\Pos\VehicleController;
 use App\Http\Controllers\Pos\UnitController;
 use App\Http\Controllers\Pos\CategoryController;
@@ -73,6 +75,32 @@ Route::middleware('auth')->controller(VehicleController::class)->group(function 
         Route::get('/vehicle/edit/{id}', 'VehicleEdit')->name('vehicle.edit');
         Route::post('/vehicle/update', 'VehicleUpdate')->name('vehicle.update');
         Route::delete('/vehicle/delete/{id}', 'VehicleDelete')->name('vehicle.delete');
+    });
+});
+
+// Master jasa dan tarif: kasir/kepala_bengkel lihat, kepala_bengkel kelola (matriks 3.2)
+Route::middleware('auth')->controller(ServiceController::class)->group(function () {
+    Route::get('/service/all', 'ServiceAll')->name('service.all')->middleware('role:kasir,kepala_bengkel');
+
+    Route::middleware('role:kepala_bengkel')->group(function () {
+        Route::get('/service/add', 'ServiceAdd')->name('service.add');
+        Route::post('/service/store', 'ServiceStore')->name('service.store');
+        Route::get('/service/edit/{id}', 'ServiceEdit')->name('service.edit');
+        Route::post('/service/update', 'ServiceUpdate')->name('service.update');
+        Route::delete('/service/delete/{id}', 'ServiceDelete')->name('service.delete');
+    });
+});
+
+// Data mekanik: kasir/kepala_bengkel lihat, kepala_bengkel kelola (matriks 3.2)
+Route::middleware('auth')->controller(MechanicController::class)->group(function () {
+    Route::get('/mechanic/all', 'MechanicAll')->name('mechanic.all')->middleware('role:kasir,kepala_bengkel');
+
+    Route::middleware('role:kepala_bengkel')->group(function () {
+        Route::get('/mechanic/add', 'MechanicAdd')->name('mechanic.add');
+        Route::post('/mechanic/store', 'MechanicStore')->name('mechanic.store');
+        Route::get('/mechanic/edit/{id}', 'MechanicEdit')->name('mechanic.edit');
+        Route::post('/mechanic/update', 'MechanicUpdate')->name('mechanic.update');
+        Route::delete('/mechanic/delete/{id}', 'MechanicDelete')->name('mechanic.delete');
     });
 });
 
