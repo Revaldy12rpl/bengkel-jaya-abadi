@@ -50,7 +50,7 @@
                         <select name="type" class="form-select">
                             <option value="">Semua Tipe</option>
                             <option value="in" @selected(request('type') === 'in')>Masuk / Restok</option>
-                            <option value="out" @selected(request('type') === 'out')>Keluar / Pakai</option>
+                            <option value="out" @selected(request('type') === 'out')>Keluar / Terpakai</option>
                             <option value="adjustment" @selected(request('type') === 'adjustment')>Penyesuaian</option>
                         </select>
                     </div>
@@ -77,7 +77,7 @@
                             <th>Tanggal</th>
                             <th>Sparepart</th>
                             <th>Tipe</th>
-                            <th class="text-end">Qty</th>
+                            <th class="text-end">Jumlah</th>
                             <th class="text-end">Stok Sebelum</th>
                             <th class="text-end">Stok Sesudah</th>
                             <th>Referensi</th>
@@ -100,10 +100,10 @@
                                 <td>{{ optional($movement->created_at)->format('d/m/Y H:i') }}</td>
                                 <td>{{ data_get($movement, 'product.name') ?? ('Produk #' . data_get($movement, 'product_id', '-')) }}</td>
                                 <td><span class="badge {{ $badge }}">{{ strtoupper($type) }}</span></td>
-                                <td class="text-end">{{ data_get($movement, 'qty', data_get($movement, 'quantity', 0)) }}</td>
-                                <td class="text-end">{{ data_get($movement, 'stock_before', data_get($movement, 'before_stock', '-')) }}</td>
-                                <td class="text-end">{{ data_get($movement, 'stock_after', data_get($movement, 'after_stock', '-')) }}</td>
-                                <td>{{ data_get($movement, 'reference', data_get($movement, 'reference_code', '-')) }}</td>
+                                <td class="text-end">{{ data_get($movement, 'jumlah', 0) }}</td>
+                                <td class="text-end">{{ data_get($movement, 'stock_before', '-') }}</td>
+                                <td class="text-end">{{ data_get($movement, 'stock_after', '-') }}</td>
+                                <td>{{ data_get($movement, 'reference', '-') }}</td>
                                 <td>{{ data_get($movement, 'user.name', '-') }}</td>
                                 <td>{{ data_get($movement, 'notes', '-') }}</td>
                             </tr>
@@ -140,7 +140,7 @@
                         <option value="">-- Pilih Sparepart --</option>
                         @foreach ($products ?? [] as $product)
                             <option value="{{ $product->id }}" @selected(old('product_id') == $product->id)>
-                                {{ $product->name }} (Stok: {{ $product->stock ?? $product->quantity ?? 0 }})
+                                {{ $product->name }} (Stok: {{ $product->quantity ?? 0 }})
                             </option>
                         @endforeach
                     </select>
@@ -153,8 +153,8 @@
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Jumlah (Qty)</label>
-                    <input type="number" name="qty" min="1" value="{{ old('qty', 1) }}" class="form-control" required>
+                    <label class="form-label">Jumlah</label>
+                    <input type="number" name="jumlah" min="1" value="{{ old('jumlah', 1) }}" class="form-control" required>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Referensi (Opsional)</label>
