@@ -45,7 +45,7 @@
                     </li>
 
                     <li>
-                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                        <a href="{{ route('service-history.all') }}" class="waves-effect">
                             <i class="ri-history-line"></i>
                             <span>Riwayat Servis</span>
                         </a>
@@ -59,7 +59,7 @@
                     </li>
 
                     <li>
-                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                        <a href="{{ route('service-history.all') }}" class="waves-effect">
                             <i class="ri-history-line"></i>
                             <span>Riwayat Servis</span>
                         </a>
@@ -108,7 +108,7 @@
                     </li>
 
                     <li>
-                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                        <a href="{{ route('service-history.all') }}" class="waves-effect">
                             <i class="ri-history-line"></i>
                             <span>Riwayat Servis</span>
                         </a>
