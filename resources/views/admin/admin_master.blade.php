@@ -133,8 +133,25 @@
         <script src="{{ asset('backend/assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
         <script src="{{ asset('backend/assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
 
-            <!-- Datatable init js -->
-        <script src="{{ asset('backend/assets/js/pages/datatables.init.js') }}"></script>
+        <!-- Datatable init js: hanya #datatable yang dipakai seluruh halaman (ekstensi Buttons tidak tersedia) -->
+        <script>
+            $(document).ready(function () {
+                if ($.fn.DataTable && $("#datatable").length) {
+                    $("#datatable").DataTable({
+                        language: {
+                            paginate: {
+                                previous: "<i class='mdi mdi-chevron-left'>",
+                                next: "<i class='mdi mdi-chevron-right'>"
+                            }
+                        },
+                        drawCallback: function () {
+                            $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
+                        }
+                    });
+                    $(".dataTables_length select").addClass("form-select form-select-sm");
+                }
+            });
+        </script>
 
 
         <script src="{{ asset('backend/assets/js/validate.min.js') }}"></script>
