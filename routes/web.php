@@ -224,7 +224,7 @@ Route::middleware(['auth'])->controller(WorkOrderController::class)->group(funct
         ->middleware('wo-status-access');
 });
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'role:kasir'])->group(function () {
     Route::get('/stock-movements', [StockMovementController::class, 'index'])
         ->name('stock-movements.index');
     Route::post('/stock-movements', [StockMovementController::class, 'store'])

@@ -49,9 +49,9 @@
                     <div class="col-md-2">
                         <select name="type" class="form-select">
                             <option value="">Semua Tipe</option>
-                            <option value="in" @selected(request('type') === 'in')>Masuk / Restok</option>
-                            <option value="out" @selected(request('type') === 'out')>Keluar / Terpakai</option>
-                            <option value="adjustment" @selected(request('type') === 'adjustment')>Penyesuaian</option>
+                            <option value="masuk" @selected(request('type') === 'masuk')>Masuk / Restok</option>
+                            <option value="keluar" @selected(request('type') === 'keluar')>Keluar / Terpakai</option>
+                            <option value="batal_pakai" @selected(request('type') === 'batal_pakai')>Pembatalan pemakaian</option>
                         </select>
                     </div>
                     <div class="col-md-2">
@@ -78,9 +78,7 @@
                             <th>Sparepart</th>
                             <th>Tipe</th>
                             <th class="text-end">Jumlah</th>
-                            <th class="text-end">Stok Sebelum</th>
-                            <th class="text-end">Stok Sesudah</th>
-                            <th>Referensi</th>
+                            <th>Work Order</th>
                             <th>User</th>
                             <th>Catatan</th>
                         </tr>
@@ -90,8 +88,8 @@
                             @php
                                 $type = data_get($movement, 'type', '-');
                                 $badge = match ($type) {
-                                    'out', 'keluar' => 'bg-danger',
-                                    'in', 'masuk', 'cancel', 'batal' => 'bg-success',
+                                    'keluar' => 'bg-danger',
+                                    'masuk', 'batal_pakai' => 'bg-success',
                                     default => 'bg-secondary',
                                 };
                             @endphp
@@ -100,16 +98,14 @@
                                 <td>{{ optional($movement->created_at)->format('d/m/Y H:i') }}</td>
                                 <td>{{ data_get($movement, 'product.name') ?? ('Produk #' . data_get($movement, 'product_id', '-')) }}</td>
                                 <td><span class="badge {{ $badge }}">{{ strtoupper($type) }}</span></td>
-                                <td class="text-end">{{ data_get($movement, 'jumlah', 0) }}</td>
-                                <td class="text-end">{{ data_get($movement, 'stock_before', '-') }}</td>
-                                <td class="text-end">{{ data_get($movement, 'stock_after', '-') }}</td>
-                                <td>{{ data_get($movement, 'reference', '-') }}</td>
-                                <td>{{ data_get($movement, 'user.name', '-') }}</td>
+                                <td class="text-end">{{ data_get($movement, 'qty', 0) }}</td>
+                                <td>{{ data_get($movement, 'workOrder.nomor_wo', '-') }}</td>
+                                <td>{{ data_get($movement, 'createdBy.name', '-') }}</td>
                                 <td>{{ data_get($movement, 'notes', '-') }}</td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="10" class="text-center text-muted py-4">
+                                <td colspan="8" class="text-center text-muted py-4">
                                     Belum ada data mutasi stok.
                                 </td>
                             </tr>
@@ -148,8 +144,7 @@
                 <div class="mb-3">
                     <label class="form-label">Tipe Mutasi</label>
                     <select name="type" class="form-select" required>
-                        <option value="in" @selected(old('type') === 'in')>Masuk / Restok</option>
-                        <option value="adjustment" @selected(old('type') === 'adjustment')>Penyesuaian / Koreksi Kurang</option>
+                        <option value="masuk" selected>Masuk / Restok</option>
                     </select>
                 </div>
                 <div class="mb-3">

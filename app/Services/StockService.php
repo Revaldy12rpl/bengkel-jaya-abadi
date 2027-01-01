@@ -4,73 +4,53 @@ namespace App\Services;
 
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Models\WorkOrderPart;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class StockService
 {
-    public function change(
-        int $productId,
-        int $delta,
-        string $type = 'adjustment',
-        ?string $reference = null,
-        ?string $notes = null,
-        ?int $userId = null
-    ): StockMovement {
-        return DB::transaction(function () use ($productId, $delta, $type, $reference, $notes, $userId) {
-            $product = Product::whereKey($productId)->lockForUpdate()->firstOrFail();
-
-            $before = (int) ($product->quantity ?? 0);
+    /**
+     * BR-07, BR-08: Satu-satunya pintu pengubah stok produk
+     */
+    public function change(Product $product, int $delta, string $type, $ref, int $userId, ?string $notes = null): void
+    {
+        DB::transaction(function () use ($product, $delta, $type, $ref, $userId, $notes) {
+            $product = Product::lockForUpdate()->findOrFail($product->id);
+            $before = (int) $product->quantity;
             $after = $before + $delta;
 
             if ($after < 0) {
                 throw new \RuntimeException('Stok sparepart tidak mencukupi.');
             }
 
-            $product->update(['quantity' => $after]);
-
-            $payload = [
-                'product_id'   => $product->id,
-                'user_id'      => $userId ?? auth()->id(),
-                'type'         => $type,
-                'jumlah'       => abs($delta),
-                'stock_before' => $before,
-                'stock_after'  => $after,
-                'reference'    => $reference,
-                'notes'        => $notes,
+            $movementTypes = [
+                'masuk' => $delta > 0,
+                'keluar' => $delta < 0,
+                'batal_pakai' => $delta > 0,
             ];
 
-            $payload = array_filter(
-                $payload,
-                fn ($_, $column) => Schema::hasColumn('stock_movements', $column),
-                ARRAY_FILTER_USE_BOTH
-            );
+            if (! array_key_exists($type, $movementTypes) || ! $movementTypes[$type]) {
+                throw new \InvalidArgumentException('Tipe mutasi stok tidak sesuai dengan perubahan stok.');
+            }
 
-            return StockMovement::create($payload);
+            $product->quantity = $after;
+            $product->save();
+
+            $part = $ref instanceof WorkOrderPart ? $ref : null;
+            $movementNotes = $notes;
+            if (is_string($ref) && $ref !== '') {
+                $movementNotes = trim('Referensi: '.$ref.($notes ? ' | '.$notes : ''));
+            }
+
+            StockMovement::create([
+                'product_id' => $product->id,
+                'work_order_id' => $part ? $part->work_order_id : null,
+                'work_order_part_id' => $part ? $part->id : null,
+                'type' => $type,
+                'qty' => abs($delta),
+                'created_by' => $userId,
+                'notes' => $movementNotes,
+            ]);
         });
-    }
-
-    public function markUsed(int $productId, int $jumlah, ?string $reference = null, ?string $notes = null, ?int $userId = null): StockMovement
-    {
-        return $this->change(
-            productId: $productId,
-            delta: -abs($jumlah),
-            type: 'out',
-            reference: $reference,
-            notes: $notes ?? 'Sparepart ditandai terpakai',
-            userId: $userId
-        );
-    }
-
-    public function restoreUnused(int $productId, int $jumlah, ?string $reference = null, ?string $notes = null, ?int $userId = null): StockMovement
-    {
-        return $this->change(
-            productId: $productId,
-            delta: abs($jumlah),
-            type: 'in',
-            reference: $reference,
-            notes: $notes ?? 'Pengembalian stok sparepart',
-            userId: $userId
-        );
     }
 }

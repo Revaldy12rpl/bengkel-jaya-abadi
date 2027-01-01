@@ -6,43 +6,33 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use App\Services\StockService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 
 class StockMovementController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate([
+            'type' => ['nullable', 'in:masuk,keluar,batal_pakai'],
+        ]);
+
         $query = StockMovement::query();
+        $query->with(['product', 'createdBy', 'workOrder']);
 
-        $relations = [];
-        if (method_exists(StockMovement::class, 'product')) {
-            $relations[] = 'product';
-        }
-        if (method_exists(StockMovement::class, 'user')) {
-            $relations[] = 'user';
-        }
-        if (!empty($relations)) {
-            $query->with($relations);
-        }
-
-        if ($request->filled('type') && Schema::hasColumn('stock_movements', 'type')) {
-            $query->where('type', $request->string('type'));
+        if ($request->filled('type')) {
+            $query->where('type', $request->input('type'));
         }
 
         if ($request->filled('search')) {
-            $search = $request->string('search');
+            $search = $request->input('search');
             $query->where(function ($q) use ($search) {
-                if (Schema::hasColumn('stock_movements', 'reference')) {
-                    $q->orWhere('reference', 'like', "%{$search}%");
-                }
-                if (Schema::hasColumn('stock_movements', 'notes')) {
-                    $q->orWhere('notes', 'like', "%{$search}%");
-                }
-                if (method_exists(StockMovement::class, 'product')) {
-                    $q->orWhereHas('product', function ($pq) use ($search) {
+                $q->where('notes', 'like', "%{$search}%")
+                    ->orWhereHas('product', function ($pq) use ($search) {
                         $pq->where('name', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('workOrder', function ($wq) use ($search) {
+                        $wq->where('nomor_wo', 'like', "%{$search}%");
                     });
-                }
             });
         }
 
@@ -64,7 +54,7 @@ class StockMovementController extends Controller
     {
         $validated = $request->validate([
             'product_id' => ['required', 'exists:products,id'],
-            'type'       => ['required', 'in:in,adjustment'],
+            'type'       => ['required', 'in:masuk'],
             'jumlah'     => ['required', 'integer', 'min:1'],
             'reference'  => ['nullable', 'string', 'max:100'],
             'notes'      => ['nullable', 'string', 'max:255'],
@@ -72,30 +62,39 @@ class StockMovementController extends Controller
             'product_id.required' => 'Sparepart wajib dipilih.',
             'product_id.exists'   => 'Sparepart tidak ditemukan.',
             'type.required'       => 'Tipe mutasi wajib dipilih.',
+            'type.in'             => 'Input manual hanya diizinkan untuk stok masuk.',
             'jumlah.required'     => 'Jumlah wajib diisi.',
             'jumlah.min'          => 'Jumlah minimal 1.',
         ]);
 
-        try {
-            $jumlah = (int) $validated['jumlah'];
-            $delta = $validated['type'] === 'adjustment' ? -$jumlah : $jumlah;
+        $reference = $validated['reference'] ?? null;
+        $notes = trim(implode(' | ', array_filter([
+            $reference ? 'Referensi: '.$reference : null,
+            $validated['notes'] ?? null,
+            'Input stok masuk manual',
+        ])));
 
-            $stockService->change(
-                productId: (int) $validated['product_id'],
-                delta: $delta,
-                type: $validated['type'],
-                reference: $validated['reference'] ?? 'ADJ-MANUAL',
-                notes: $validated['notes'] ?? 'Input mutasi manual',
-                userId: $request->user()?->id
-            );
-
-            return redirect()
-                ->route('stock-movements.index')
-                ->with('success', 'Mutasi stok berhasil disimpan.');
-        } catch (\Throwable $e) {
-            return back()
-                ->withInput()
-                ->with('error', 'Gagal menyimpan mutasi stok: ' . $e->getMessage());
+        if (mb_strlen($notes) > 255) {
+            throw ValidationException::withMessages([
+                'notes' => 'Gabungan referensi dan catatan maksimal 255 karakter.',
+            ]);
         }
+
+        try {
+            $stockService->change(
+                Product::findOrFail((int) $validated['product_id']),
+                (int) $validated['jumlah'],
+                'masuk',
+                null,
+                (int) $request->user()->id,
+                $notes
+            );
+        } catch (\RuntimeException $e) {
+            return back()->withInput()->with('error', 'Gagal menyimpan mutasi stok: '.$e->getMessage());
+        }
+
+        return redirect()
+            ->route('stock-movements.index')
+            ->with('success', 'Mutasi stok berhasil disimpan.');
     }
 }

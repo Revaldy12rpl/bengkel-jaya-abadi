@@ -226,7 +226,7 @@ class WorkOrderController extends Controller
             $stockService->change(
                 $part->product,
                 -$part->jumlah,
-                'pakai',
+                'keluar',
                 $part,
                 Auth::id(),
                 "Dipakai pada {$part->workOrder->nomor_wo}"
@@ -255,7 +255,7 @@ class WorkOrderController extends Controller
                 $stockService->change(
                     $part->product,
                     +$part->jumlah,
-                    'kembali',
+                    'batal_pakai',
                     $part,
                     Auth::id(),
                     "Pembatalan item pada {$part->workOrder->nomor_wo}"
