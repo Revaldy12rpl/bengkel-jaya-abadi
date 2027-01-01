@@ -53,7 +53,7 @@
                     </li>
 
                     <li>
-                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                        <a href="{{ route('service-history.all') }}" class="waves-effect">
                             <i class="ri-history-line"></i>
                             <span>Riwayat Servis</span>
                         </a>
@@ -67,7 +67,7 @@
                     </li>
 
                     <li>
-                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                        <a href="{{ route('service-history.all') }}" class="waves-effect">
                             <i class="ri-history-line"></i>
                             <span>Riwayat Servis</span>
                         </a>
@@ -88,14 +88,14 @@
                     </li>
 
                     <li>
-                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                        <a href="{{ route('service.all') }}" class="waves-effect">
                             <i class="ri-tools-line"></i>
                             <span>Master Jasa</span>
                         </a>
                     </li>
 
                     <li>
-                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                        <a href="{{ route('mechanic.all') }}" class="waves-effect">
                             <i class="ri-user-settings-line"></i>
                             <span>Mekanik</span>
                         </a>
@@ -116,7 +116,7 @@
                     </li>
 
                     <li>
-                        <a href="javascript: void(0);" class="waves-effect disabled" aria-disabled="true">
+                        <a href="{{ route('service-history.all') }}" class="waves-effect">
                             <i class="ri-history-line"></i>
                             <span>Riwayat Servis</span>
                         </a>
